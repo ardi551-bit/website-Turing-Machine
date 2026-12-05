@@ -1,0 +1,1529 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYBERLEARN | Turing Machine</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --cyan: #00eaff;
+    --blue: #287bff;
+    --purple: #a855f7;
+    --dark: #050816;
+    --panel: rgba(12, 24, 49, .88);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--dark);
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* ================= OPENING ================= */
+
+#intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #020611;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+    transition: opacity 1s, visibility 1s;
+}
+
+#intro.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,234,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,234,255,.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+    transform: perspective(400px) rotateX(55deg) scale(2);
+    animation: gridMove 5s linear infinite;
+}
+
+@keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 0 40px; }
+}
+
+.intro-content {
+    position: relative;
+    z-index: 2;
+    width: min(600px, 90%);
+    text-align: center;
+}
+
+.intro-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(35px, 8vw, 65px);
+    font-weight: 800;
+    color: var(--cyan);
+    text-shadow: 0 0 15px var(--cyan), 0 0 45px var(--blue);
+    animation: logoPulse 2s infinite alternate;
+}
+
+@keyframes logoPulse {
+    from { text-shadow: 0 0 10px var(--cyan); }
+    to { text-shadow: 0 0 35px var(--cyan), 0 0 70px var(--blue); }
+}
+
+.intro-sub {
+    color: #91a9c7;
+    letter-spacing: 5px;
+    font-size: 11px;
+    margin: 15px 0 40px;
+}
+
+.terminal {
+    text-align: left;
+    background: rgba(0, 15, 35, .85);
+    border: 1px solid rgba(0,234,255,.4);
+    border-radius: 10px;
+    padding: 22px;
+    color: var(--cyan);
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 2;
+    min-height: 150px;
+    box-shadow: 0 0 30px rgba(0,234,255,.12);
+}
+
+#bootText::after {
+    content: "▋";
+    animation: blink .6s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+.loading-track {
+    margin-top: 25px;
+    height: 5px;
+    background: #14233e;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#loadingBar {
+    width: 0%;
+    height: 100%;
+    background: var(--cyan);
+    box-shadow: 0 0 15px var(--cyan);
+    transition: width .15s;
+}
+
+#loadingPercent {
+    color: var(--cyan);
+    text-align: right;
+    font-family: monospace;
+    margin-top: 8px;
+}
+
+#skipIntro {
+    margin-top: 20px;
+    background: transparent;
+    color: #829ab9;
+    border: 1px solid #34506f;
+    padding: 8px 18px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+/* ================= BACKGROUND ================= */
+
+#particles {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+}
+
+.background-grid {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(0,234,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,234,255,.035) 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: .2;
+    z-index: -1;
+    pointer-events: none;
+    animation: glowMove 10s infinite alternate ease-in-out;
+}
+
+.glow-a {
+    background: #006eff;
+    top: 10%;
+    left: -180px;
+}
+
+.glow-b {
+    background: #9b36ff;
+    right: -180px;
+    bottom: 0;
+    animation-delay: -5s;
+}
+
+@keyframes glowMove {
+    to { transform: translate(100px, -80px) scale(1.3); }
+}
+
+/* ================= NAVBAR ================= */
+
+nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 8%;
+    background: rgba(3, 8, 22, .82);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(0,234,255,.2);
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan);
+    font-size: 20px;
+    font-weight: 800;
+    text-shadow: 0 0 15px var(--cyan);
+}
+
+.nav-links {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: #a9bad3;
+    text-decoration: none;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.nav-links a:hover {
+    color: var(--cyan);
+    text-shadow: 0 0 12px var(--cyan);
+}
+
+.menu-btn {
+    display: none;
+    color: var(--cyan);
+    background: transparent;
+    border: 1px solid var(--cyan);
+    border-radius: 5px;
+    padding: 7px 10px;
+    cursor: pointer;
+}
+
+/* ================= HERO ================= */
+
+.hero {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 130px 20px 80px;
+    position: relative;
+}
+
+.hero-content {
+    max-width: 900px;
+    animation: heroEnter 1.2s ease both;
+}
+
+@keyframes heroEnter {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tag {
+    display: inline-block;
+    color: var(--cyan);
+    border: 1px solid rgba(0,234,255,.5);
+    padding: 9px 20px;
+    border-radius: 30px;
+    letter-spacing: 3px;
+    font-size: 10px;
+    box-shadow: 0 0 20px rgba(0,234,255,.12);
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(35px, 8vw, 78px);
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.gradient {
+    background: linear-gradient(90deg, #00eaff, #8c65ff, #00eaff);
+    background-size: 200%;
+    background-clip: text;
+    color: transparent;
+    animation: gradientMove 4s linear infinite;
+}
+
+@keyframes gradientMove {
+    to { background-position: 200%; }
+}
+
+.hero p {
+    color: #9bacc8;
+    max-width: 650px;
+    line-height: 1.9;
+    margin: auto;
+    font-size: 14px;
+}
+
+#typing {
+    color: var(--cyan);
+    font-family: monospace;
+    font-size: 15px;
+}
+
+.primary-btn {
+    display: inline-block;
+    margin-top: 35px;
+    padding: 14px 30px;
+    color: #00121c;
+    background: var(--cyan);
+    border: none;
+    border-radius: 7px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(0,234,255,.4);
+    transition: .3s;
+}
+
+.primary-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 40px var(--cyan);
+}
+
+/* ================= SECTION ================= */
+
+section {
+    padding: 100px 8%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.section-heading h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(22px, 4vw, 35px);
+}
+
+.section-heading p {
+    color: #8196b6;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.underline {
+    width: 70px;
+    height: 3px;
+    margin: 18px auto;
+    background: var(--cyan);
+    box-shadow: 0 0 15px var(--cyan);
+}
+
+/* ================= CARDS ================= */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    min-height: 230px;
+    border-radius: 15px;
+    border: 1px solid rgba(0,234,255,.18);
+    background: var(--panel);
+    cursor: pointer;
+    transition: transform .4s, border-color .4s, box-shadow .4s;
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: var(--cyan);
+    filter: blur(90px);
+    opacity: 0;
+    top: -100px;
+    right: -80px;
+    transition: .4s;
+}
+
+.card:hover {
+    transform: translateY(-12px) scale(1.02);
+    border-color: var(--cyan);
+    box-shadow: 0 15px 40px rgba(0,234,255,.12);
+}
+
+.card:hover::before {
+    opacity: .4;
+}
+
+.card:active {
+    transform: scale(.96);
+}
+
+.card-icon {
+    font-size: 38px;
+    display: inline-block;
+    margin-bottom: 18px;
+    transition: .4s;
+}
+
+.card:hover .card-icon {
+    transform: rotateY(360deg) scale(1.2);
+}
+
+.card h3 {
+    color: var(--cyan);
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #9baecb;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.card .read {
+    color: var(--cyan);
+    display: block;
+    margin-top: 17px;
+    font-size: 11px;
+}
+
+/* ================= PANELS ================= */
+
+.panel {
+    max-width: 950px;
+    margin: auto;
+    padding: 35px;
+    border: 1px solid rgba(0,234,255,.2);
+    background: var(--panel);
+    border-radius: 16px;
+    color: #b8c8df;
+    line-height: 1.9;
+}
+
+.panel h3 {
+    color: var(--cyan);
+    margin-bottom: 15px;
+}
+
+.panel p {
+    margin-bottom: 15px;
+}
+
+/* ================= SIMULATOR ================= */
+
+.machine {
+    max-width: 850px;
+    margin: auto;
+    padding: 35px 20px;
+    border: 1px solid rgba(0,234,255,.3);
+    background: rgba(5,13,32,.92);
+    border-radius: 18px;
+    box-shadow: 0 0 35px rgba(0,234,255,.08);
+}
+
+.machine h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan);
+    text-align: center;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+.tape {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.cell {
+    width: 60px;
+    height: 60px;
+    border: 1px solid #34516f;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: #101e39;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    transition: .3s;
+}
+
+.cell.active {
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    background: rgba(0,234,255,.18);
+    box-shadow: 0 0 25px rgba(0,234,255,.55);
+    transform: translateY(-12px);
+}
+
+.cell.changed {
+    animation: cellChange .5s ease;
+}
+
+@keyframes cellChange {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); background: var(--cyan); color: #00121c; }
+    100% { transform: scale(1); }
+}
+
+.head-label {
+    text-align: center;
+    color: var(--cyan);
+    margin: 20px 0;
+    font-size: 12px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.controls button {
+    padding: 11px 18px;
+    border: 1px solid var(--cyan);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--cyan);
+    cursor: pointer;
+    transition: .3s;
+}
+
+.controls button:hover {
+    color: #00121c;
+    background: var(--cyan);
+    box-shadow: 0 0 20px var(--cyan);
+    transform: translateY(-3px);
+}
+
+.status {
+    text-align: center;
+    color: #91a8c8;
+    margin-top: 22px;
+    font-size: 12px;
+}
+
+/* ================= TABLE ================= */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 450px;
+}
+
+th, td {
+    padding: 16px;
+    border: 1px solid rgba(0,234,255,.2);
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    color: var(--cyan);
+    background: rgba(0,234,255,.1);
+}
+
+td {
+    color: #b5c4dc;
+}
+
+/* ================= CHAT ================= */
+
+.chat-box {
+    max-width: 700px;
+    margin: auto;
+    padding: 25px;
+    background: rgba(5,13,32,.95);
+    border: 1px solid rgba(0,234,255,.25);
+    border-radius: 15px;
+}
+
+.chat-title {
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    margin-bottom: 20px;
+}
+
+.chat-messages {
+    height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 10px 0;
+}
+
+.message {
+    padding: 12px 15px;
+    border-radius: 10px;
+    max-width: 85%;
+    font-size: 12px;
+    line-height: 1.7;
+    animation: messageIn .35s ease both;
+}
+
+@keyframes messageIn {
+    from { opacity: 0; transform: translateY(12px) scale(.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.message.ai {
+    align-self: flex-start;
+    background: rgba(0,234,255,.1);
+    border: 1px solid rgba(0,234,255,.2);
+}
+
+.message.user {
+    align-self: flex-end;
+    background: rgba(139,92,246,.18);
+    border: 1px solid rgba(168,85,247,.3);
+}
+
+.chat-input {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.chat-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    color: white;
+    background: #101e39;
+    border: 1px solid #34516f;
+    border-radius: 7px;
+    outline: none;
+}
+
+.chat-input input:focus {
+    border-color: var(--cyan);
+}
+
+.chat-input button {
+    padding: 10px 16px;
+    color: #00121c;
+    background: var(--cyan);
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+/* ================= MODAL ================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0,3,15,.85);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    visibility: hidden;
+    transition: .35s;
+}
+
+.modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 35px;
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #102347, #060c20);
+    box-shadow: 0 0 45px rgba(0,234,255,.25);
+    transform: scale(.7) translateY(40px);
+    transition: .4s cubic-bezier(.2,.8,.2,1);
+}
+
+.modal.active .modal-content {
+    transform: scale(1) translateY(0);
+}
+
+.modal-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+    animation: iconFloat 2s infinite ease-in-out;
+}
+
+@keyframes iconFloat {
+    50% { transform: translateY(-10px) rotate(5deg); }
+}
+
+.modal-content h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan);
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.modal-content p {
+    color: #b9c8df;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.close-modal:hover {
+    background: var(--cyan);
+    color: #00121c;
+}
+
+/* ================= CLICK EFFECT ================= */
+
+.ripple {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    animation: rippleEffect .65s ease-out forwards;
+}
+
+@keyframes rippleEffect {
+    to {
+        width: 100px;
+        height: 100px;
+        opacity: 0;
+        transform: translate(-45px,-45px);
+    }
+}
+
+/* ================= SCROLL REVEAL ================= */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(45px);
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+footer {
+    text-align: center;
+    padding: 35px 15px;
+    color: #7388a7;
+    border-top: 1px solid rgba(0,234,255,.15);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width: 750px) {
+    nav { padding: 15px 5%; }
+    .menu-btn { display: block; }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 0;
+        width: 100%;
+        padding: 22px;
+        background: rgba(3,8,22,.97);
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+        border-bottom: 1px solid rgba(0,234,255,.2);
+    }
+
+    .nav-links.open { display: flex; }
+
+    section { padding: 75px 6%; }
+    .panel { padding: 23px; }
+    .cell { width: 45px; height: 48px; }
+    .modal-content { padding: 28px 22px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- OPENING CYBER -->
+<div id="intro">
+    <div class="intro-grid"></div>
+
+    <div class="intro-content">
+        <div class="intro-logo">CYBERLEARN</div>
+        <div class="intro-sub">NEXT GENERATION LEARNING SYSTEM</div>
+
+        <div class="terminal">
+            <div id="bootText">></div>
+        </div>
+
+        <div class="loading-track">
+            <div id="loadingBar"></div>
+        </div>
+
+        <div id="loadingPercent">0%</div>
+        <button id="skipIntro">SKIP INTRO »</button>
+    </div>
+</div>
+
+<!-- BACKGROUND -->
+<canvas id="particles"></canvas>
+<div class="background-grid"></div>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="logo">CYBERLEARN.</div>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+    <div class="nav-links" id="navLinks">
+        <a href="#home">HOME</a>
+        <a href="#materi">MATERI</a>
+        <a href="#simulasi">SIMULASI</a>
+        <a href="#turingtest">TURING TEST</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+    <div class="hero-content">
+        <span class="tag">COMPUTER SCIENCE • THEORY</span>
+
+        <h1>
+            THE <span class="gradient">TURING</span><br>
+            MACHINE
+        </h1>
+
+        <p>
+            Menjelajahi dunia teori komputasi, memahami cara kerja
+            Mesin Turing, dan mengenal batas kemampuan komputer.
+            <br><br>
+            <span id="typing"></span>
+        </p>
+
+        <a href="#materi" class="primary-btn">EXPLORE SYSTEM ↓</a>
+    </div>
+</header>
+
+<!-- MATERI -->
+<section id="materi">
+    <div class="section-heading reveal">
+        <h2>EXPLORE THE SYSTEM</h2>
+        <div class="underline"></div>
+        <p>Klik salah satu fitur untuk membuka penjelasan interaktif</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card reveal" data-material="0">
+            <div class="card-icon">🖥️</div>
+            <h3>Mesin Turing</h3>
+            <p>Mengenal pengertian, komponen, dan peran Mesin Turing dalam ilmu komputer.</p>
+            <span class="read">ACCESS MODULE →</span>
+        </div>
+
+        <div class="card reveal" data-material="1">
+            <div class="card-icon">⚙️</div>
+            <h3>Cara Kerja</h3>
+            <p>Pelajari proses membaca simbol, mengubah data, dan berpindah keadaan.</p>
+            <span class="read">ACCESS MODULE →</span>
+        </div>
+
+        <div class="card reveal" data-material="2">
+            <div class="card-icon">🔐</div>
+            <h3>Decidable & Recognizable</h3>
+            <p>Memahami perbedaan dua jenis kemampuan mesin dalam menyelesaikan masalah.</p>
+            <span class="read">ACCESS MODULE →</span>
+        </div>
+
+        <div class="card reveal" data-material="3">
+            <div class="card-icon">🤖</div>
+            <h3>Turing Test</h3>
+            <p>Mengenal pengujian kecerdasan mesin dalam meniru komunikasi manusia.</p>
+            <span class="read">ACCESS MODULE →</span>
+        </div>
+
+    </div>
+</section>
+
+<!-- CARA KERJA -->
+<section>
+    <div class="section-heading reveal">
+        <h2>HOW IT WORKS</h2>
+        <div class="underline"></div>
+        <p>Bagaimana sebuah Mesin Turing memproses informasi?</p>
+    </div>
+
+    <div class="panel reveal">
+        <h3>Prinsip Kerja Mesin Turing</h3>
+        <p>
+            Mesin Turing merupakan model matematika yang memproses
+            informasi menggunakan pita (tape), kepala baca/tulis
+            (head), dan aturan transisi (transition rules).
+        </p>
+        <p>
+            Kepala mesin membaca simbol pada pita. Berdasarkan
+            aturan transisi, mesin dapat menulis simbol baru,
+            menggerakkan kepala ke kiri atau kanan, serta berpindah
+            ke keadaan berikutnya.
+        </p>
+        <p>
+            Proses ini dilakukan berulang sampai mesin mencapai
+            keadaan berhenti atau tidak memiliki aturan lanjutan.
+        </p>
+    </div>
+</section>
+
+<!-- SIMULASI -->
+<section id="simulasi">
+    <div class="section-heading reveal">
+        <h2>LIVE SIMULATION</h2>
+        <div class="underline"></div>
+        <p>Gerakkan kepala baca dan ubah simbol pada pita</p>
+    </div>
+
+    <div class="machine reveal">
+        <h3>◈ TURING MACHINE SYSTEM ◈</h3>
+
+        <div class="tape" id="tape">
+            <div class="cell">1</div>
+            <div class="cell">0</div>
+            <div class="cell">1</div>
+            <div class="cell">1</div>
+            <div class="cell">0</div>
+            <div class="cell">1</div>
+            <div class="cell">0</div>
+        </div>
+
+        <div class="head-label" id="headLabel">▲ HEAD POSITION: 1</div>
+
+        <div class="controls">
+            <button onclick="moveLeft()">← LEFT</button>
+            <button onclick="moveRight()">RIGHT →</button>
+            <button onclick="writeSymbol()">✎ WRITE</button>
+            <button onclick="autoRun()" id="autoButton">▶ AUTO</button>
+            <button onclick="resetMachine()">↻ RESET</button>
+        </div>
+
+        <div class="status" id="machineStatus">
+            SYSTEM READY — Menunggu perintah.
+        </div>
+    </div>
+</section>
+
+<!-- DECIDABLE -->
+<section>
+    <div class="section-heading reveal">
+        <h2>DECIDABLE VS RECOGNIZABLE</h2>
+        <div class="underline"></div>
+        <p>Perbedaan kemampuan mesin dalam memutuskan masalah</p>
+    </div>
+
+    <div class="panel reveal">
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>DECIDABLE</th>
+                    <th>RECOGNIZABLE</th>
+                </tr>
+                <tr>
+                    <td>Mesin selalu berhenti setelah memberikan jawaban.</td>
+                    <td>Mesin berhenti jika menerima masukan, tetapi bisa terus berjalan jika menolak.</td>
+                </tr>
+                <tr>
+                    <td>Memberikan jawaban Ya atau Tidak.</td>
+                    <td>Dapat mengenali masukan yang diterima.</td>
+                </tr>
+                <tr>
+                    <td>Disebut juga recursive language.</td>
+                    <td>Disebut juga recursively enumerable language.</td>
+                </tr>
+            </table>
+        </div>
+        <br>
+        <button class="primary-btn" onclick="openMaterial(2)">OPEN DETAILED EXPLANATION ↗</button>
+    </div>
+</section>
+
+<!-- TURING TEST -->
+<section id="turingtest">
+    <div class="section-heading reveal">
+        <h2>INTERACTIVE TURING TEST</h2>
+        <div class="underline"></div>
+        <p>Coba berkomunikasi dengan simulasi AI</p>
+    </div>
+
+    <div class="chat-box reveal">
+        <div class="chat-title">◈ CYBER AI CHAT SYSTEM</div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai">
+                SYSTEM: Halo! Saya simulasi AI. Silakan ajukan pertanyaan.
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ketik pesan kamu...">
+            <button onclick="sendMessage()">SEND ↗</button>
+        </div>
+    </div>
+</section>
+
+<!-- KESIMPULAN -->
+<section>
+    <div class="section-heading reveal">
+        <h2>SYSTEM CONCLUSION</h2>
+        <div class="underline"></div>
+    </div>
+
+    <div class="panel reveal">
+        <h3>Kesimpulan</h3>
+        <p>
+            Mesin Turing merupakan konsep dasar dalam teori komputasi
+            yang menjelaskan bagaimana sebuah mesin memproses informasi
+            berdasarkan aturan tertentu.
+        </p>
+        <p>
+            Konsep Decidable dan Recognizable menjelaskan batas
+            kemampuan mesin dalam menyelesaikan masalah. Sementara itu,
+            Turing Test membahas kemampuan mesin dalam menampilkan
+            komunikasi yang menyerupai manusia.
+        </p>
+    </div>
+</section>
+
+<footer>
+    CYBERLEARN © 2026 — LEARN • EXPLORE • INNOVATE
+</footer>
+
+<!-- MODAL MATERI -->
+<div class="modal" id="materialModal" onclick="closeOutside(event)">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeModal()">✕</button>
+        <div class="modal-icon" id="modalIcon">🖥️</div>
+        <h2 id="modalTitle">MATERI</h2>
+        <p id="modalDescription"></p>
+        <br>
+        <button class="primary-btn" onclick="closeModal()">UNDERSTOOD ✓</button>
+    </div>
+</div>
+
+<script>
+
+/* ================= OPENING BOOT SYSTEM ================= */
+
+const intro = document.getElementById("intro");
+const bootText = document.getElementById("bootText");
+const loadingBar = document.getElementById("loadingBar");
+const loadingPercent = document.getElementById("loadingPercent");
+
+const bootLines = [
+    "> INITIALIZING CYBERLEARN SYSTEM...",
+    "> CONNECTING DIGITAL INTERFACE...",
+    "> LOADING TURING MACHINE MODULE...",
+    "> ACTIVATING INTERACTIVE FEATURES...",
+    "> CHECKING SYSTEM STATUS...",
+    "> ALL SYSTEMS OPERATIONAL.",
+    "> WELCOME TO CYBERLEARN."
+];
+
+let bootIndex = 0;
+let progress = 0;
+let introFinished = false;
+
+const bootTimer = setInterval(() => {
+    if (introFinished) return;
+
+    if (bootIndex < bootLines.length) {
+        bootText.innerHTML += "<br>" + bootLines[bootIndex];
+        bootIndex++;
+    }
+
+    progress = Math.min(100, progress + 3);
+    loadingBar.style.width = progress + "%";
+    loadingPercent.textContent = progress + "%";
+
+    if (progress >= 100) {
+        clearInterval(bootTimer);
+        setTimeout(finishIntro, 800);
+    }
+}, 180);
+
+function finishIntro() {
+    if (introFinished) return;
+    introFinished = true;
+    intro.classList.add("hide");
+}
+
+document.getElementById("skipIntro").addEventListener("click", () => {
+    clearInterval(bootTimer);
+    finishIntro();
+});
+
+/* ================= PARTICLE BACKGROUND ================= */
+
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    particles = Array.from({length: 65}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + .5,
+        dx: (Math.random() - .5) * .6,
+        dy: (Math.random() - .5) * .6
+    }));
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, i) => {
+        p.x += p.dx;
+        p.y += p.dy;
+
+        if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = "#00eaff";
+        ctx.fill();
+
+        particles.forEach((q, j) => {
+            if (j <= i) return;
+
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 110) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = `rgba(0,234,255,${.13 * (1-distance/110)})`;
+                ctx.stroke();
+            }
+        });
+    });
+
+    requestAnimationFrame(animateParticles);
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+animateParticles();
+
+/* ================= TYPING EFFECT ================= */
+
+const typingWords = [
+    "Exploring Computational Theory...",
+    "Understanding Turing Machine...",
+    "Discovering Artificial Intelligence..."
+];
+
+let wordIndex = 0;
+let letterIndex = 0;
+let deleting = false;
+
+function typingEffect() {
+    const element = document.getElementById("typing");
+    const word = typingWords[wordIndex];
+
+    element.textContent = word.substring(0, letterIndex);
+
+    if (!deleting && letterIndex < word.length) {
+        letterIndex++;
+        setTimeout(typingEffect, 65);
+    } else if (deleting && letterIndex > 0) {
+        letterIndex--;
+        setTimeout(typingEffect, 30);
+    } else {
+        deleting = !deleting;
+
+        if (!deleting) {
+            wordIndex = (wordIndex + 1) % typingWords.length;
+        }
+
+        setTimeout(typingEffect, 800);
+    }
+}
+
+typingEffect();
+
+/* ================= SCROLL ANIMATION ================= */
+
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+        }
+    });
+}, {threshold: .12});
+
+document.querySelectorAll(".reveal").forEach(element => {
+    observer.observe(element);
+});
+
+/* ================= NAVIGATION ================= */
+
+function toggleMenu() {
+    document.getElementById("navLinks").classList.toggle("open");
+}
+
+document.querySelectorAll(".nav-links a").forEach(link => {
+    link.addEventListener("click", () => {
+        document.getElementById("navLinks").classList.remove("open");
+    });
+});
+
+/* ================= MATERIAL MODAL ================= */
+
+const materials = [
+    {
+        icon: "🖥️",
+        title: "APA ITU MESIN TURING?",
+        description: "Mesin Turing adalah model matematika yang diperkenalkan oleh Alan Turing pada tahun 1936. Mesin ini terdiri dari pita (tape), kepala baca/tulis (head), dan aturan transisi (transition rules). Mesin Turing digunakan untuk mempelajari dasar-dasar komputasi serta memahami masalah yang dapat dan tidak dapat diselesaikan oleh komputer."
+    },
+    {
+        icon: "⚙️",
+        title: "CARA KERJA MESIN TURING",
+        description: "Mesin Turing membaca simbol pada pita menggunakan kepala baca. Setelah membaca simbol, mesin mengikuti aturan transisi untuk menentukan tindakan. Mesin dapat mengganti simbol, menggerakkan kepala ke kiri atau kanan, dan berpindah ke keadaan berikutnya. Proses berulang hingga mesin mencapai keadaan berhenti atau tidak mempunyai aturan yang sesuai."
+    },
+    {
+        icon: "🔐",
+        title: "DECIDABLE DAN RECOGNIZABLE",
+        description: "Decidable adalah masalah yang dapat diputuskan oleh mesin dan selalu berhenti dengan jawaban ya atau tidak. Recognizable adalah masalah yang dapat dikenali ketika jawabannya ya. Namun, jika jawabannya tidak, mesin mungkin berjalan tanpa henti. Setiap bahasa decidable juga recognizable, tetapi tidak semua bahasa recognizable decidable."
+    },
+    {
+        icon: "🤖",
+        title: "TURING TEST",
+        description: "Turing Test diperkenalkan oleh Alan Turing pada tahun 1950. Pengujian ini digunakan untuk menilai apakah sebuah mesin mampu melakukan percakapan yang menyerupai manusia. Penilai berkomunikasi melalui teks tanpa mengetahui apakah lawan bicaranya manusia atau mesin. Jika penilai kesulitan membedakannya, mesin menunjukkan kemampuan percakapan yang menyerupai manusia."
+    }
+];
+
+const modal = document.getElementById("materialModal");
+
+document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => {
+        openMaterial(Number(card.dataset.material));
+    });
+});
+
+function openMaterial(index) {
+    const data = materials[index];
+
+    document.getElementById("modalIcon").textContent = data.icon;
+    document.getElementById("modalTitle").textContent = data.title;
+    document.getElementById("modalDescription").textContent = data.description;
+
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+    modal.classList.remove("active");
+    document.body.style.overflow = "";
+}
+
+function closeOutside(event) {
+    if (event.target === modal) closeModal();
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+});
+
+/* ================= CLICK RIPPLE ================= */
+
+document.addEventListener("click", event => {
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    ripple.style.left = event.clientX + "px";
+    ripple.style.top = event.clientY + "px";
+
+    document.body.appendChild(ripple);
+
+    setTimeout(() => ripple.remove(), 700);
+});
+
+/* ================= TURING MACHINE ================= */
+
+const cells = Array.from(document.querySelectorAll(".cell"));
+const originalTape = cells.map(cell => cell.textContent);
+
+let position = 0;
+let autoTimer = null;
+let direction = 1;
+
+function updateMachine() {
+    cells.forEach((cell, index) => {
+        cell.classList.toggle("active", index === position);
+    });
+
+    document.getElementById("headLabel").textContent =
+        "▲ HEAD POSITION: " + (position + 1);
+}
+
+function moveRight() {
+    if (position < cells.length - 1) {
+        position++;
+        updateMachine();
+        document.getElementById("machineStatus").textContent =
+            "SYSTEM: Kepala baca bergerak ke kanan.";
+    } else {
+        document.getElementById("machineStatus").textContent =
+            "SYSTEM: Kepala baca berada di ujung kanan.";
+    }
+}
+
+function moveLeft() {
+    if (position > 0) {
+        position--;
+        updateMachine();
+        document.getElementById("machineStatus").textContent =
+            "SYSTEM: Kepala baca bergerak ke kiri.";
+    } else {
+        document.getElementById("machineStatus").textContent =
+            "SYSTEM: Kepala baca berada di ujung kiri.";
+    }
+}
+
+function writeSymbol() {
+    const cell = cells[position];
+    const oldSymbol = cell.textContent;
+    const newSymbol = oldSymbol === "1" ? "0" : "1";
+
+    cell.textContent = newSymbol;
+    cell.classList.remove("changed");
+    void cell.offsetWidth;
+    cell.classList.add("changed");
+
+    document.getElementById("machineStatus").textContent =
+        "SYSTEM: Simbol " + oldSymbol + " berhasil diubah menjadi " + newSymbol + ".";
+}
+
+function stopAuto() {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    document.getElementById("autoButton").textContent = "▶ AUTO";
+}
+
+function autoRun() {
+    if (autoTimer) {
+        stopAuto();
+        document.getElementById("machineStatus").textContent =
+            "SYSTEM: Simulasi dihentikan.";
+        return;
+    }
+
+    direction = 1;
+    document.getElementById("autoButton").textContent = "Ⅱ PAUSE";
+
+    autoTimer = setInterval(() => {
+        if (position >= cells.length - 1) {
+            stopAuto();
+            document.getElementById("machineStatus").textContent =
+                "SYSTEM: Simulasi selesai.";
+            return;
+        }
+
+        moveRight();
+    }, 750);
+}
+
+function resetMachine() {
+    stopAuto();
+    position = 0;
+
+    cells.forEach((cell, index) => {
+        cell.textContent = originalTape[index];
+        cell.classList.remove("changed");
+    });
+
+    updateMachine();
+
+    document.getElementById("machineStatus").textContent =
+        "SYSTEM READY — Pita berhasil di-reset.";
+}
+
+updateMachine();
+
+/* ================= CHAT SIMULATION ================= */
+
+const chatMessages = document.getElementById("chatMessages");
+const chatInput = document.getElementById("chatInput");
+
+function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function getAIResponse(text) {
+    const lower = text.toLowerCase();
+
+    if (lower.includes("halo") || lower.includes("hai")) {
+        return "Halo juga! Senang bisa berbicara dengan kamu. Ada yang ingin kamu pelajari?";
+    }
+
+    if (lower.includes("turing")) {
+        return "Mesin Turing adalah model komputasi teoretis yang digunakan untuk memahami proses dan batas kemampuan komputasi.";
+    }
+
+    if (lower.includes("ai") || lower.includes("artificial intelligence")) {
+        return "AI adalah teknologi yang memungkinkan komputer melakukan tugas yang biasanya membutuhkan kecerdasan manusia.";
+    }
+
+    if (lower.includes("nama")) {
+        return "Saya adalah CYBER AI, simulasi percakapan sederhana untuk mempelajari konsep Turing Test.";
+    }
+
+    if (lower.includes("terima kasih")) {
+        return "Sama-sama! Senang bisa membantu kamu belajar.";
+    }
+
+    return "Menarik! Saya adalah simulasi AI sederhana. Saya mencoba memahami pesan kamu berdasarkan kata-kata yang dikirim.";
+}
+
+function sendMessage() {
+    const text = chatInput.value.trim();
+
+    if (!text) return;
+
+    addMessage("YOU: " + text, "user");
+    chatInput.value = "";
+
+    const typing = document.createElement("div");
+    typing.className = "message ai";
+    typing.textContent = "CYBER AI sedang mengetik...";
+    chatMessages.appendChild(typing);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    setTimeout(() => {
+        typing.remove();
+        addMessage("CYBER AI: " + getAIResponse(text), "ai");
+    }, 900);
+}
+
+chatInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") sendMessage();
+});
+
+</script>
+
+</body>
+</html>
